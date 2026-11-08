@@ -115,6 +115,31 @@ Run the live suite, then check by hand what neither suite can:
 
 Details: [internal/testing.md](internal/testing.md#before-a-release)
 
+## Making a release
+
+Every release has the same three parts, so they read alike from one to the next.
+
+- **Tag:** an annotated tag `vX.Y.Z` on the release commit, with the message `MC Wiki Race X.Y.Z`. A plain `git push` doesn't send tags, so push it by name: `git push origin vX.Y.Z`.
+- **Title:** the tag's message, `MC Wiki Race X.Y.Z`.
+- **Description:** in this shape:
+
+```markdown
+<One sentence on what the release changes for players.>
+
+- <A change players will notice: what was wrong or missing before, and what happens now.>
+- <One bullet per change, the most noticeable first.>
+- <The snapshot: "Same wiki snapshot." or "New wiki snapshot from <Month D, YYYY>.">
+
+<Optional: thanks to whoever reported something, and where.>
+```
+
+What goes in the description:
+
+- Write for players, as in [how-to-play.md](how-to-play.md): name things as the game shows them, with no function names, file names or commit hashes.
+- Leave out changes nobody playing would notice, such as tests, docs and tooling.
+- If challenge links or saved games, dailies or advancements change format, add a bullet before the snapshot one saying what happens to old ones.
+- Don't use headings or a changelog link. GitHub already links the commits from the tag.
+
 ## How the docs are organised
 
 The pages for people and the detailed reference in `docs/internal/` are described in [the docs index](README.md).

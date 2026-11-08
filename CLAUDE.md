@@ -27,7 +27,7 @@ The git pre-commit hook (`git config core.hooksPath .githooks` once per clone) r
 - `tools/check-docs.mjs --staged`, which fails on a broken link between docs or a name in `docs/internal/` that's no longer in the code (all it checks is in [docs/internal/testing.md](docs/internal/testing.md#pre-commit-hook)). It reads the staged files, so stage a change and the docs that describe it together.
 - the offline suite, unless the commit has only docs, pictures or `tools/`.
 
-The live suite runs only by hand, before a release and after a snapshot update. [docs/internal/testing.md](docs/internal/testing.md) has what each suite checks, random play and its seed, and what to check by hand before a release.
+The live suite runs only by hand, before a release and after a snapshot update. [docs/internal/testing.md](docs/internal/testing.md) has what each suite checks, random play and its seed, and what to check by hand before a release. A release's tag, title and description follow [Making a release](docs/development.md#making-a-release) every time.
 
 Quick syntax check of the inline script, which also fails on an HTML comment opener in it (see [docs/internal/rendering.md](docs/internal/rendering.md)):
 ```sh

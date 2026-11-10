@@ -304,6 +304,7 @@ The effects:
 - the canvas taking no clicks
 - the count bumping as they land
 - a win sending fireworks up over the result, each bursting into its sparks
+- its rockets bursting across the whole window, nearer the middle more often, and a given spread kept to (`fwSpot`)
 
 ### Distance
 

@@ -302,7 +302,7 @@ The sparks are all on the effects canvas (see [ui.md](ui.md)), a rocket's sparks
 ### Celebrations
 
 `celebrate` launches a volley from below the window, bursting around a point, spread to the sides, a rocket every 300 ms:
-- three for a win, around the result's heading;
+- three for a win, across the whole window at the height of the result's heading, nearer the window's middle more often than its sides (`fwSpot`);
 - six for a new best, large balls and stars in yellow, orange and white, all twinkling;
 - and after either, for a daily's first win (none before in `mwr.dailies`), a lime creeper in the middle with two small ones.
 

@@ -2930,8 +2930,8 @@ const EFFECTS = {
   },
   burst(from) { scatter(from, 24, sparkColors(), 300); },
   sparkle(from) { scatter(from, 10, sparkColors(), 160, 300); },
-  // Fireworks (see Items): a win's around the result's heading, a new best's more and in gold, a daily's first win more
-  // again after them, a creeper in the middle; a challenge's toast one, bursting below it.
+  // Fireworks (see Items): a win's across the window at the height of the result's heading, a new best's more and in
+  // gold, a daily's first win more again after them, a creeper in the middle; a challenge's toast one, bursting below it.
   win(from) { celebrate(from, 3, () => fwStar()); if (from.daily) EFFECTS.daily(from); },
   best(from) {
     celebrate(from, 6, () => ({ ...fwStar([FW_COLORS.yellow, FW_COLORS.orange, FW_COLORS.white], ['large', 'star']), twinkle: true }));
@@ -3616,14 +3616,20 @@ const fwPick = a => a[Math.floor(Math.random() * a.length)];
 function fwStar(colors = Object.values(FW_COLORS), shapes = ['small', 'large', 'star', 'burst']) {
   return { shape: fwPick(shapes), colors: [...new Set([fwPick(colors), fwPick(colors)].slice(0, 1 + (Math.random() < .5)))], trail: Math.random() < .3, twinkle: Math.random() < .3 };
 }
+// Where across the window a celebration's rocket bursts: up to spread px to either side of x, nearer it more often than
+// far (the difference of two chances), and 40 px inside the window's sides at least.
+function fwSpot(x, spread) {
+  const w = Math.min(spread, Math.max(x, innerWidth - x));
+  return Math.max(40, Math.min(innerWidth - 40, x + (Math.random() - Math.random()) * w));
+}
 // A celebration: n rockets from the bottom of the window, 300 ms apart from after ms on, each with the star star(i),
-// bursting around the point around, up to spread px to either side. The pictures are waited for, up to 1.5 s, and none
-// goes up with motion reduced or Effects unticked by then.
-function celebrate(around, n, star, { after = 0, spread = 320 } = {}) {
+// bursting around the point around, up to spread px to either side, which is the whole window unless given (fwSpot).
+// The pictures are waited for, up to 1.5 s, and none goes up with motion reduced or Effects unticked by then.
+function celebrate(around, n, star, { after = 0, spread = Infinity } = {}) {
   Promise.race([fireworkAssets(), new Promise(ok => setTimeout(ok, 1500))]).then(() => {
     for (let i = 0; i < n; i++) setTimeout(() => {
       if (calm() || !effectsOn) return;
-      const w = Math.min(spread, innerWidth * .35), x = Math.max(40, Math.min(innerWidth - 40, around.x + rnd(-w, w)));
+      const x = fwSpot(around.x, spread);
       launchFirework({ x: x + rnd(-40, 40), y: innerHeight + 20 }, { x, y: Math.max(50, around.y - rnd(20, 160)) }, [star(i)]);
     }, after + i * 300);
   }).catch(() => { /* no fireworks */ });
@@ -5634,7 +5640,7 @@ function finish(won, lost = null) {
       <button class="primary" id="mNew" title="Back to the setup screen with new cards">New game</button>
     </div>
     <div class="copy-by-hand hidden" id="mCopyBox"><p class="note">Couldn’t copy, so copy it from here:</p><textarea readonly id="mCopyText" aria-label="Text to copy"></textarea></div></div>`, false);
-  if (won) effect(newBest ? 'best' : 'win', { ...middleOf($('.result-head h2')), daily: dailyFirst });
+  if (won) effect(newBest ? 'best' : 'win', { x: innerWidth / 2, y: middleOf($('.result-head h2')).y, daily: dailyFirst });
   showPar(rec, game.parReady);
   const ol = $('#mPath');
   Promise.all(path.map(p => p.measured)).then(() => {

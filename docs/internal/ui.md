@@ -178,7 +178,7 @@ A spark from a point on something that scrolls (`from.on`, the page or the artic
 - A navigation with no click, as Retry, just bumps the click count.
 - A dead link puffs grey where it was clicked.
 - A checkpoint or find bursts from its banner (`celebrateCheckpoint`).
-- A win sends Minecraft's fireworks up around the result's heading, a new personal best more and in gold, and a daily's first win more again (`celebrate`, see [items.md](items.md#fireworks)).
+- A win sends Minecraft's fireworks up across the window, at the height of the result's heading, a new personal best more and in gold, and a daily's first win more again (`celebrate`, see [items.md](items.md#fireworks)).
 - A loss and giving up have none.
 
 ### Distance's cheer

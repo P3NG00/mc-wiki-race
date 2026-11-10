@@ -500,6 +500,10 @@ await ev("navigate('Crafting', null)");
 check('the relay is won and recorded with both checkpoints, par over the whole chain', await until('!game.active') &&
   await ev(`(r => r.won && r.vias.join() === 'Creeper,Zombie' && r.par === ${relayPar})(store.get('mwr.history', [])[0])`), `par ${relayPar}`);
 check('a win sends fireworks up over the result', await until("fx.parts.filter(p => p.land).length >= 1 && !$('#fx').hidden", 3000), await ev('fx.parts.length'));
+check('its rockets burst across the whole window, nearer the middle more often, a given spread kept to',
+  await ev(`(() => { const m = innerWidth / 2, xs = Array.from({ length: 2000 }, () => fwSpot(m, Infinity)), far = xs.filter(x => Math.abs(x - m) > m / 2).length;
+    return xs.every(x => x >= 40 && x <= innerWidth - 40) && Math.min(...xs) < m * .3 && Math.max(...xs) > m * 1.7 && far > 300 && far < 700
+      && Math.abs(xs.reduce((a, x) => a + x) / 2000 - m) < m * .05 && fwSpot(m, 0) === m && Array.from({ length: 200 }, () => fwSpot(m, 40)).every(x => Math.abs(x - m) <= 40); })()`));
 await ev("for (const p of fx.parts) if (p.land) p.life = 0");   // bursting now
 check('and each bursts into its sparks', await until("fx.parts.filter(p => p.life >= 2400).length >= 70", 2000), await ev('fx.parts.length'));
 // Its XP in the result: 2 × par, and more for the rest, flying into the bar, on Minecraft's levels.

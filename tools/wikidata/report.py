@@ -1,7 +1,7 @@
 """Writes a Markdown report on a snapshot: pool sizes, link counts, dead ends, Scavenger kinds with every member, pool designs
 compared, and hub candidates.
 
-    .venv/bin/python -I tools/wikidata/report.py tools/wikidata/cache/minecraft.wiki_en_all_2026-08.jsonl.gz [-o report.md]
+    .venv/bin/python -I tools/wikidata/report.py tools/wikidata/cache/minecraft.wiki_en_all_full_2026-11.jsonl.gz [-o report.md]
 
 The pool designs compared are the pools as built (Everyday, Popular, Deep cuts), the other Popular and Deep cuts shares
 in the config's research section, and the Variants family on its own and added to Everyday (see RESEARCH.md for what the
@@ -146,7 +146,7 @@ def report(snap, config, pairs):
 
     topic_of = {t: topic_from(set(snap.pages[t]['cats']), config) for t in snap.articles}   # by category, families too
     marked = [t for t in snap.articles if topic_of[t] and (t in config['not_content_titles']
-                                                           or set(snap.pages[t]['cats']) & set(config['not_content_categories']))]
+                                                           or set(snap.pages[t]['cats']) & {*config['not_content_categories'], *config['not_content_article_categories']})]
     w('## Topics\n')
     w('| Topic | In pool | Popular | Deep cuts | Moved to a family | Not content | Under 5 links outside navboxes |')
     w('|---|--:|--:|--:|--:|--:|--:|')

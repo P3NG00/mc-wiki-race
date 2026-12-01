@@ -9,8 +9,8 @@ For people: [wiki-data.md](../wiki-data.md), [hosting.md](../hosting.md#files-to
 - That dump is the only source: the data is never updated by crawling the wiki.
 - Its date (`snapshot`, the ZIM's own) shows in the setup screen's footer and the result's par line.
 - Don't edit `wiki-data.js` by hand.
-- The ZIM (1.9 GB) is downloaded by hand from `https://download.kiwix.org/zim/other/` into the repo root.
-- `.gitignore` keeps it out of git and only its checksum is committed (`sha256sum -c minecraft.wiki_en_all_2026-08.zim.sha256`).
+- The ZIM (2.4 GB) is downloaded by hand from `https://download.kiwix.org/zim/other/` into the repo root.
+- `.gitignore` keeps it out of git and only its checksum is committed (`sha256sum -c minecraft.wiki_en_all_full_2026-11.zim.sha256`).
 
 ## The tools
 
@@ -63,7 +63,7 @@ The frame and this rule go together: in v1.0.0 the frame ran no gadget, so Coars
 `config.json` holds the hand-picked inputs:
 
 - the topics (each a list of categories; an article goes to the first it is in)
-- the categories and titles that aren't game content (other editions, list and set index pages)
+- the categories and titles that aren't game content (other editions, list and set index pages, Planned: features in no version yet, which join the pool once the wiki drops the tag), and `not_content_article_categories` (Add-on items), which make an article not content but leave a spin-off's pages alone, since the Movie spin-off's add-on items are its own
 - the Popular and Deep cuts shares
 - the Content families by category (`joke`, `removed`, `education`, `fiction`, `variants`, `mechanics`; the pool leaves their articles out)
 - the spin-off namespaces
@@ -77,7 +77,7 @@ A kind's members are written out by hand, first picked from the wiki's categorie
 A kind's key is the category it started from, which links and history records hold, and the only thing still reading that category is `report.py`, which lists what it holds that the list doesn't, for a new snapshot.
 Members needn't have a topic (the potions mostly don't), and a kind's topic is the commonest among those that do.
 `also` holds the few pages a Content checkbox hides that are still fair finds (Illusioner, Sprinting), kept apart so that par never ends a route on one.
-The build stops if a member or `also` page is no longer an article, a page is on both, a member is in a Content family or an `also` page in none, or a kind has fewer than `MIN_KIND` (5) members, so a new snapshot gets the lists looked at again.
+The build stops if a member or `also` page is no longer an article, a page is on both, a member is in a Content family or isn't game content (a planned feature, a set index page) or an `also` page is in no family, or a kind has fewer than `MIN_KIND` (5) members, so a new snapshot gets the lists looked at again.
 `report.py` says so if no page is in a kind's category any more, since it can then show nothing the list misses.
 
 The build also stops:
@@ -173,10 +173,10 @@ Each design is measured on random pairs (`--pairs`, 200 by default, seeded by it
 
 The link graph numbers pages by their place in `wiki-data.js`'s `articles` and goes through redirects.
 
-- `wiki-links.js` (`WIKI_LINKS`) lists each page's links outside navboxes: about 310,000 links, 0.90 MB, 0.35 MB gzipped.
-- `wiki-navboxes.js` (`WIKI_NAVBOXES`) lists each distinct navbox once (about 1,100) and each page's navboxes: a ninth of the 1.8 million links every page's own list would hold, 0.58 MB, 37 KB gzipped.
+- `wiki-links.js` (`WIKI_LINKS`) lists each page's links outside navboxes: about 330,000 links, 0.95 MB, 0.38 MB gzipped.
+- `wiki-navboxes.js` (`WIKI_NAVBOXES`) lists each distinct navbox once (about 1,250) and each page's navboxes: a ninth of the 2.1 million links every page's own list would hold, 0.65 MB, 41 KB gzipped.
   - Normal and Hard only need the first, `wiki-links.js`, so Relaxed's navboxes are a file of their own.
-- `wiki-lead.js` (`WIKI_LEAD`) lists each page's links above its first heading, for Top links only: about 65,000, 0.30 MB, 95 KB gzipped, loaded only when that rule is on.
+- `wiki-lead.js` (`WIKI_LEAD`) lists each page's links above its first heading, for Top links only: about 70,000, 0.32 MB, 104 KB gzipped, loaded only when that rule is on.
 
 Each entry is page numbers as the gaps between them in base 36, one entry per line.
 Every graph file carries `wiki-data.js`'s `sha256`, of the ZIM's sha256 and every page's title in order, which the game checks: the files number pages by their place, so a config change that moves them, from the same ZIM, has to tell them apart as a new ZIM does.

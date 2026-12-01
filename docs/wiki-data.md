@@ -21,11 +21,11 @@ The same dump always builds the same bytes, one entry per line, so a new snapsho
 ## The ZIM
 
 The dump is the English Kiwix ZIM (Kiwix's single-file offline archive of a website) of minecraft.wiki, linked from [Minecraft Wiki:Offline use](https://minecraft.wiki/w/Minecraft_Wiki:Offline_use) and rebuilt quarterly.
-The current one is `minecraft.wiki_en_all_2026-08.zim`, dated 2026-08-21.
+The current one is `minecraft.wiki_en_all_full_2026-11.zim`, dated 2026-11-19.
 
-- It is about 1.9 GB, downloaded by hand from `https://download.kiwix.org/zim/other/` into the repo root.
-- `.gitignore` keeps it out of git; only its checksum, `minecraft.wiki_en_all_2026-08.zim.sha256`, is committed.
-- To check a downloaded copy: `sha256sum -c minecraft.wiki_en_all_2026-08.zim.sha256`.
+- It is about 2.4 GB, downloaded by hand from `https://download.kiwix.org/zim/other/` into the repo root.
+- `.gitignore` keeps it out of git; only its checksum, `minecraft.wiki_en_all_full_2026-11.zim.sha256`, is committed.
+- To check a downloaded copy: `sha256sum -c minecraft.wiki_en_all_full_2026-11.zim.sha256`.
 - Every generated file names the ZIM it came from in its header.
 
 Details: [internal/wiki-data.md](internal/wiki-data.md#the-zim)
@@ -36,10 +36,10 @@ All four are made by `tools/wikidata/build.py` and sit in the repo root beside `
 
 | File | Defines | What it holds | Size (gzipped) | Loaded |
 |---|---|---|---|---|
-| `wiki-data.js` | `WIKI_DATA` | The snapshot's date and ZIM, the namespaces, topics, Content families and spin-offs, then every page with its link counts, topic, families and tiers, plus the hubs, the left-out pages and the Scavenger hunt's kinds | 1.0 MB (150 KB) | Always, by a script tag |
-| `wiki-links.js` | `WIKI_LINKS` | Each page's links outside navboxes, about 310,000 | 0.9 MB (350 KB) | As the page loads, for the background and the cards' checks |
-| `wiki-navboxes.js` | `WIKI_NAVBOXES` | Each distinct navbox once (about 1,100), and which navboxes each page carries | 0.6 MB (37 KB) | Only on **Relaxed**, where navboxes are on |
-| `wiki-lead.js` | `WIKI_LEAD` | Each page's links above its first heading, about 65,000 | 0.3 MB (95 KB) | Only with **Top links only** |
+| `wiki-data.js` | `WIKI_DATA` | The snapshot's date and ZIM, the namespaces, topics, Content families and spin-offs, then every page with its link counts, topic, families and tiers, plus the hubs, the left-out pages and the Scavenger hunt's kinds | 1.1 MB (160 KB) | Always, by a script tag |
+| `wiki-links.js` | `WIKI_LINKS` | Each page's links outside navboxes, about 330,000 | 0.95 MB (380 KB) | As the page loads, for the background and the cards' checks |
+| `wiki-navboxes.js` | `WIKI_NAVBOXES` | Each distinct navbox once (about 1,250), and which navboxes each page carries | 0.65 MB (41 KB) | Only on **Relaxed**, where navboxes are on |
+| `wiki-lead.js` | `WIKI_LEAD` | Each page's links above its first heading, about 70,000 | 0.32 MB (104 KB) | Only with **Top links only** |
 
 The three graph files number pages by their place in `wiki-data.js`, and the game refuses one whose sha256 doesn't match, since that would give wrong routes. The sha256 goes by the ZIM and every page's title in order, so it changes with a new ZIM and with a change to the pages from the same one.
 All four are JavaScript rather than JSON so that `index.html` can load them from `file://`.
@@ -78,7 +78,7 @@ Everything in `wiki-data.js` comes from the ZIM except what `config.json` picks 
 | Key | What it picks |
 |---|---|
 | `topics` | The pool's five topics, each a list of wiki categories; an article goes to the first topic it is in |
-| `not_content_categories`, `not_content_titles` | Pages in game categories that aren't game content: other editions, list and set index pages |
+| `not_content_categories`, `not_content_article_categories`, `not_content_titles` | Pages in game categories that aren't game content: other editions, list and set index pages, planned features no version has yet, and add-on items |
 | `popular_share`, `deep_cuts_share` | How much of the pool is Popular (0.3) and of each topic Deep cuts (0.33) |
 | `families` | The Content families, by category; their articles leave the pool unless turned on |
 | `spinoffs` | The spin-off games' namespaces, each a Spin-offs checkbox |
@@ -90,7 +90,7 @@ Everything in `wiki-data.js` comes from the ZIM except what `config.json` picks 
 | `core_namespaces` | The wiki's namespaces the ZIM doesn't hold, so the game knows to disable links into them |
 | `research` | Only `report.py` reads it: the other shares its pool designs compare, and the sweet spot's range |
 
-The build stops rather than quietly moving articles when the wiki has changed under the config: a category it names is on no page, a left-out or not-content title is no longer an article, the version title pattern matches a page in the data, a kind's member or `also` page is no longer an article, a page is on both, a member is in a Content family or an `also` page in none, a kind has fewer than 5 members, a hub is no longer an article, a spin-off's namespace is gone, or a topic, family, spin-off or tier ends up empty.
+The build stops rather than quietly moving articles when the wiki has changed under the config: a category it names is on no page, a left-out or not-content title is no longer an article, the version title pattern matches a page in the data, a kind's member or `also` page is no longer an article, a page is on both, a member is in a Content family or isn't game content, an `also` page is in no family, a kind has fewer than 5 members, a hub is no longer an article, a spin-off's namespace is gone, or a topic, family, spin-off or tier ends up empty.
 
 Details: [internal/wiki-data.md](internal/wiki-data.md#buildpy)
 
@@ -99,13 +99,13 @@ Details: [internal/wiki-data.md](internal/wiki-data.md#buildpy)
 The pool is the game content, split into five topics by category.
 Rolls draw a topic, then an article, and never take the start and target from the same topic.
 
-| Topic | Articles (2026-08) |
+| Topic | Articles (2026-11) |
 |---|---|
-| Blocks | 478 |
-| Items | 273 |
-| Mobs | 93 |
+| Blocks | 511 |
+| Items | 281 |
+| Mobs | 95 |
 | Biomes & structures | 94 |
-| Enchantments & effects | 82 |
+| Enchantments & effects | 83 |
 
 The build tags the pool's articles with tiers by how many articles link to them from outside navboxes. **Popular** is the best-linked 30% of the pool, and **Deep cuts** the least-linked third of each topic, among articles linked from at least 5 others, the least a target needs. **Everyday** is the whole pool, and **Chaos** every article in the data, with the pages of each spin-off that is on.
 

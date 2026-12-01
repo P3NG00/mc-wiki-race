@@ -81,6 +81,9 @@ PAGES = {
     'Oak Slab': (0, '', ['Items', 'Slabs']),
     'Breeding': (0, '', ['Gameplay']),
     'Dirt (Minecraft 4k)': (0, '', ['Items', 'Minecraft 4k']),
+    # An add-on's item, not content as an article, but content as a spin-off's page.
+    'Pocket Jukebox': (0, '', ['Items', 'Add-on items']),
+    'Dungeons:Jukebox': (10000, '', ['Add-on items']),
     # Version pages, left out: one by a category ending in " versions", one by a version category, and a subpage. A
     # page in a family stays, though it is in a version category too.
     'Java Edition 1.0': (0, '<a href="Diamond">diamond</a> <a href="Creeper">creeper</a>', ['Java Edition versions']),
@@ -135,7 +138,7 @@ CONFIG = {**load_config(), 'topics': {'items': ['Items', 'Tools'], 'mobs': ['Hos
           # The config's categories and titles cut down to the fixture's, since the build stops on one it doesn't have.
           'families': {'joke': ['Joke features'], 'removed': ['Removed features'], 'education': ['Minecraft Education items'],
                        'fiction': ['Fictional mods'], 'variants': ['Slabs'], 'mechanics': ['Gameplay']},
-          'not_content_categories': ['Minecraft 4k'], 'not_content_titles': ['Village & Pillage'], 'disambiguation_categories': ['Disambiguation pages'],
+          'not_content_categories': ['Minecraft 4k'], 'not_content_article_categories': ['Add-on items'], 'not_content_titles': ['Village & Pillage'], 'disambiguation_categories': ['Disambiguation pages'],
           'version_categories': ['Versions'], 'list_titles': ['Creative inventory'],
           'kinds': {'Items': {'label': 'an item', 'members': ['Diamond', 'Charcoal'], 'also': ['Ankle Monitor']}}}
 build_module.MIN_KIND = 1   # the fixture's kind lists only two pages
@@ -184,14 +187,14 @@ with tempfile.TemporaryDirectory() as tmp:
           and build(snap, dungeons_versions)[0] == build(Snapshot(again), dungeons_versions)[0])
     check('the pool leaves out subpages, disambiguation pages, non-content pages and Content families',
           all(rows[t][3] == '' for t in ('Diamond Pickaxe/Render', 'Diamond (disambiguation)', 'Dirt (Minecraft 4k)', 'Ankle Monitor', 'Rose',
-                                         'Frostgate', 'Balloon', 'Oak Slab', 'Breeding')), sorted(rows))
+                                         'Frostgate', 'Balloon', 'Oak Slab', 'Breeding', 'Pocket Jukebox')), sorted(rows))
     check('Content families by category, Education by its exact categories only',
           [rows[t][4] for t in ('Ankle Monitor', 'Rose', 'Java Edition removed features', 'Balloon', 'Frostgate', 'Oak Slab', 'Breeding',
                                 'Dirt (Minecraft 4k)', 'Diamond Pickaxe/Render')]
           == [['joke'], ['removed'], ['removed'], ['education'], ['fiction'], ['variants'], ['mechanics'], [], []] and rows['Charcoal'][3:5] == ['items', []],
           [rows[t][3:] for t in ('Ankle Monitor', 'Rose', 'Balloon', 'Frostgate', 'Oak Slab', 'Breeding', 'Charcoal')])
-    check('spin-off pages are content of their spin-off',
-          [rows[t][4] for t in ('Dungeons:Creeper', 'Dungeons:Arch Illager')] == [['Dungeons'], ['Dungeons']]
+    check('spin-off pages are content of their spin-off, add-on items too',
+          [rows[t][4] for t in ('Dungeons:Creeper', 'Dungeons:Arch Illager', 'Dungeons:Jukebox')] == [['Dungeons'], ['Dungeons'], ['Dungeons']]
           and data['spinoffs'] == {'Dungeons': 10000} and data['families'] == list(CONFIG['families']))
     # Dungeons:Creeper: from Creeper; not from Dungeons:1.0.5.0, a version page.
     check('a spin-off page counts links from articles and its own namespace',
@@ -211,7 +214,7 @@ with tempfile.TemporaryDirectory() as tmp:
     check('tiers: Popular and Deep cuts', {t: r[5] for t, r in rows.items() if r[5]} == {'Diamond': ['popular', 'deep'], 'Iron Ingot': ['popular']},
           {t: r[5] for t, r in rows.items() if r[5]})
     check('sizes', sizes == {'items': 4, 'mobs': 1, 'popular': 2, 'deep': 1, 'joke': 1, 'removed': 2, 'education': 1, 'fiction': 1,
-                             'variants': 1, 'mechanics': 1, 'Dungeons': 2}, sizes)
+                             'variants': 1, 'mechanics': 1, 'Dungeons': 3}, sizes)
     check('namespaces: core, then the ZIM\'s with their talk namespaces',
           data['namespaces'] == ['Special', 'File', 'Category', 'Category talk', 'Dungeons', 'Dungeons talk', 'Tutorial', 'Tutorial talk'],
           data['namespaces'])
@@ -234,11 +237,12 @@ with tempfile.TemporaryDirectory() as tmp:
             'Items: member that is no longer an article: Creative inventory (now left out)',
             'Items: also page that is no longer an article: Nada')), e)
     try:
-        stops({'Items': {'label': 'an item', 'members': ['Diamond', 'Ankle Monitor'], 'also': ['Charcoal']}})
-        check('a member in a Content family and an also page in none stop the build', False)
+        stops({'Items': {'label': 'an item', 'members': ['Diamond', 'Ankle Monitor', 'Dirt (Minecraft 4k)', 'Pocket Jukebox'], 'also': ['Charcoal']}})
+        check('a member in a Content family or not game content, and an also page in none, stop the build', False)
     except SystemExit as e:
-        check('a member in a Content family and an also page in none stop the build', all(m in str(e) for m in (
-            'Items: member in a Content family: Ankle Monitor', 'Items: also page in no Content family: Charcoal')), e)
+        check('a member in a Content family or not game content, and an also page in none, stop the build', all(m in str(e) for m in (
+            'Items: member in a Content family: Ankle Monitor', 'Items: also page in no Content family: Charcoal',
+            'Items: member that isn\'t game content: Dirt (Minecraft 4k)', 'Items: member that isn\'t game content: Pocket Jukebox')), e)
     try:
         stops({'Items': {'label': 'an item', 'members': ['Ankle Monitor'], 'also': ['Ankle Monitor']}})
         check('a page on both a kind\'s members and its also stops the build', False)

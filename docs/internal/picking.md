@@ -44,8 +44,8 @@ The pools:
 - *Popular*: the best-linked 30% of the pool (`tiers` has `popular`), from Lava, Fire and Villager down to about Andesite and Deep Dark. It is the relaxed pool: its pairs have the most routes.
 - *Everyday*, the default: the whole pool.
 - *Deep cuts*: the least-linked third of each topic, among articles linked well enough to be a target (`deep`), such as Camel Husk or Fatal Poison. Mobs are all well known, so a few are in Popular too.
-- The topics are uneven (blocks 478, items 273, mobs 93, world 94, magic 82), so drawing a topic first gives each a fifth of the rolls.
-- A family or spin-off that is on is one more group, so Dungeons (1,364 pages) gets the same share as a topic.
+- The topics are uneven (blocks 511, items 281, mobs 95, world 94, magic 83), so drawing a topic first gives each a fifth of the rolls.
+- A family or spin-off that is on is one more group, so Dungeons (1,368 pages) gets the same share as a topic.
 
 ## Chaos
 
@@ -77,7 +77,7 @@ The pools:
 
 ### Pars on the snapshot
 
-- On the 2026-08 snapshot most pool pairs are par 2: par 3 is 16% of targets in Normal and 34% in Hard, where a few pairs are par 4, and 1% in Relaxed, where only a third of starts have a par 3 target.
+- On the 2026-11 snapshot most pool pairs are par 2: par 3 is 17% of targets in Normal and 35% in Hard, where a few pairs are par 4, and 1% in Relaxed, where only a third of starts have a par 3 target.
 - With every family and spin-off on, par 3 and 4 are the most common and par 5 is 5–7%, and only Chaos's odd pages (chains of subpages, spin-off dead ends) go past 6, so they get no choices of their own.
 
 ### Rolling with a par
@@ -105,7 +105,7 @@ Which pars each start has a target at comes from `startPars`, worked out for eve
 
 Its cost and cache:
 
-- Searching from each start in turn took seconds when few starts have a target at the par (Par 4 in Normal, where 5 of 1,020 do), against 0.1–0.5 s for this in the pool modes and up to a second in Chaos, which it spends a slice at a time (`slicer`, `SLICE_MS`), giving the page a turn every 30 ms so it draws and takes clicks meanwhile.
+- Searching from each start in turn took seconds when few starts have a target at the par (Par 4 in Normal, where 8 of 1,064 do), against 0.1–0.5 s for this in the pool modes and up to a second in Chaos, which it spends a slice at a time (`slicer`, `SLICE_MS`), giving the page a turn every 30 ms so it draws and takes clicks meanwhile.
 - `startPars` reads every setting it uses before it waits for the graph, so a setting changed meanwhile can't leave a table made of two in the cache.
 - The cache holds the search while it is under way, so two rolls share it, and drops it if it fails.
 
@@ -113,7 +113,7 @@ Its cost and cache:
 
 - In Hard a par roll never draws a hub as the target, though Any par can and a hub target is live in play, since both searches go around hubs.
 - A hub typed in, or kept when only the start is rerolled, still gets a start at its par, whose search keeps the target live.
-- That is on purpose: only 8 of the 1,019 pool targets are hubs (Armor, Block, Food, Item, Ore, Structure, Tool, Weapon), overview pages that are par 2 from most starts, and counting them would take a special case in both searches.
+- That is on purpose: only 8 of the 1,063 pool targets are hubs (Armor, Block, Food, Item, Ore, Structure, Tool, Weapon), overview pages that are par 2 from most starts, and counting them would take a special case in both searches.
 
 ### Drawing the start
 

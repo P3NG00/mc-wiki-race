@@ -1,7 +1,7 @@
 """Builds wiki-data.js, the game's data about minecraft.wiki, and the link graph files beside it, from a snapshot made by
 extract.py and config.json.
 
-    .venv/bin/python -I tools/wikidata/build.py tools/wikidata/cache/minecraft.wiki_en_all_2026-08.jsonl.gz [-o folder]
+    .venv/bin/python -I tools/wikidata/build.py tools/wikidata/cache/minecraft.wiki_en_all_full_2026-11.jsonl.gz [-o folder]
 
 The output defines WIKI_DATA, which index.html loads with a script tag (a JSON file couldn't be fetched from file://):
   snapshot, file          where it came from
@@ -65,8 +65,11 @@ def namespaces(snap, config):
     return names
 
 
-def is_content(title, cats, config):
-    not_content = {*config['disambiguation_categories'], *config['not_content_categories']}
+def is_content(title, cats, config, article=True):
+    """Whether a page may be rolled as content. The article-only categories (Add-on items) leave a spin-off's own pages
+    alone: the Movie spin-off's add-on items are its content, while an article's are a Marketplace add-on's."""
+    not_content = {*config['disambiguation_categories'], *config['not_content_categories'],
+                   *(config['not_content_article_categories'] if article else [])}
     return ('/' not in title and title not in config['not_content_titles'] and not cats & not_content
             and not any(c.endswith(' versions') for c in cats))
 
@@ -98,7 +101,7 @@ def left_out(snap, config, spinoff_ns, prefixes):
     for title, p in played.items():
         cats = set(p['cats'])
         if any(c.endswith(' versions') or c in extra for c in cats) and not (
-                is_content(title, cats, config) and (p['ns'] or topic_of(cats, config) or any(cats & f for f in families))):
+                is_content(title, cats, config, not p['ns']) and (p['ns'] or topic_of(cats, config) or any(cats & f for f in families))):
             pages.add(title)
     pages |= {t for t in played if any('/'.join(t.split('/')[:i]) in pages for i in range(1, t.count('/') + 1))}   # subpages
     linked = {t for title, p in played.items() if title not in pages for t in (*p['body'], *p['nav'])}
@@ -126,7 +129,8 @@ def check_config(snap, config):
     a rename on the wiki would otherwise move articles out of their topic or family, or let a list page under its
     new title into the pool or the game, without a word."""
     named = dict.fromkeys([*(c for topic in config['topics'].values() for c in topic), *(c for family in config['families'].values() for c in family),
-                           *config['not_content_categories'], *config['disambiguation_categories'], *config['version_categories']])
+                           *config['not_content_categories'], *config['not_content_article_categories'], *config['disambiguation_categories'],
+                           *config['version_categories']])
     seen = {c for p in (*snap.pages.values(), *snap.left_out.values()) for c in p['cats']}   # the left-out pages from a build before
     problems = [f'category no page is in: {c}' for c in named if c not in seen]
     problems += [f'{what} title that is no longer an article: {t}' + (f' (now a redirect to {snap.resolve(t)})' if t in snap.redirects else '')
@@ -139,7 +143,8 @@ def check_config(snap, config):
 def kinds(snap, config, rows):
     """Scavenger kinds, from the config's fixed lists (see the docstring). Stops if a member or also page is no longer an
     article, as the game would never find it, a page is on both, a member is in a Content family (a route could end on a
-    page its box hides) or an also page in none (par should go by it), or a kind has too few members, so a new snapshot
+    page its box hides) or isn't game content (a planned feature, a set index page), an also page is in no family (par
+    should go by it), or a kind has too few members, so a new snapshot
     gets the lists looked at again."""
     topics, families = {r[0]: r[3] for r in rows}, {r[0]: r[4] for r in rows}
     out, problems = {}, []
@@ -151,6 +156,8 @@ def kinds(snap, config, rows):
                 if snap.pages.get(t, {}).get('ns') != 0:
                     problems.append(f'{name}: {what} that is no longer an article: {t}' + (f' (now a redirect to {snap.resolve(t)})' if t in snap.redirects else ' (now left out)' if t in snap.left_out else ''))
         problems += [f'{name}: member in a Content family: {t}' for t in members if families.get(t)]
+        problems += [f'{name}: member that isn\'t game content: {t}' for t in members
+                     if snap.pages.get(t, {}).get('ns') == 0 and not is_content(t, set(snap.pages[t]['cats']), config)]
         problems += [f'{name}: also page in no Content family: {t}' for t in also if t in families and not families[t]]
         if len(members) < MIN_KIND:
             problems.append(f'{name}: {len(members)} members')
@@ -189,7 +196,7 @@ def build(snap, config):
     for title in spin_full:
         p = snap.pages[title]
         rows.append([title, spin_full[title], spin_outside[title], '',
-                     [name_of[p['ns']]] if is_content(title, set(p['cats']), config) else [], []])
+                     [name_of[p['ns']]] if is_content(title, set(p['cats']), config, False) else [], []])
     rows.sort(key=lambda r: r[0])
 
     sizes = {k: sum(k == r[3] or k in r[4] or k in r[5] for r in rows) for k in [*config['topics'], 'popular', 'deep', *families, *spinoffs]}

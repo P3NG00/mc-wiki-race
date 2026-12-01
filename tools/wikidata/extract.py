@@ -1,6 +1,6 @@
 """Reads a minecraft.wiki ZIM (from Kiwix, made by mwoffliner) into a snapshot: one gzipped JSON line per page or redirect.
 
-    .venv/bin/python -I tools/wikidata/extract.py minecraft.wiki_en_all_2026-08.zim [-o snapshot.jsonl.gz]
+    .venv/bin/python -I tools/wikidata/extract.py minecraft.wiki_en_all_full_2026-11.zim [-o snapshot.jsonl.gz]
 
 The first line is {"meta": …} (the ZIM's file name, sha256, date and scraper) with "namespaces" (number to name, from
 the pages' body classes). Then {"page": title, "ns", "cats", "body", "lead", "boxes"} for every page, where body is the

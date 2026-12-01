@@ -107,10 +107,11 @@ The setup screen ends with the facts line (`#bgFacts`, see [ui.md](ui.md)) and a
 - who runs the game
 - a contact address and Discord profile
 - where to report a bug or an idea:
-  - an email link, `#feedbackMail`, whose click fills the mail's body in with the game on the cards as its link, `gameLink`, the last game played with its route, the offline copy's date and the browser
+  - an email link, `#feedbackMail`, whose click fills the mail's body in with the game on the cards as its link, `gameLink`, the last game played with its route, the release, the offline copy's date and the browser
     - copied or opened some other way, the email link has only the subject
   - GitHub's new issue page
 - the GitHub link
+- the release, `#release`, linking its release notes on GitHub, written into the HTML, so it shows without JavaScript too, and set by hand in the release commit (see [Making a release](../development.md#making-a-release))
 - MIT license
 - credit for the wiki's CC BY-NC-SA 3.0 content
 - the date of the wiki's offline copy the rolls and par go by, `#wikiCopy`, filled from `WIKI_DATA.snapshot` by `init` (`snapshotDay`: shown as the page's other dates are, `shortDate`, with its year) and linking Minecraft Wiki:Offline use, and that the articles themselves are live

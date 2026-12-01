@@ -136,14 +136,16 @@ const playRoute = async (hash, route) => {
 check('the data loads', await open('#start=Diamond&target=Crafting') && await ev("WIKI_DATA.snapshot.length === 10 && POOL.size === 5"));
 check('the footer names the offline copy\'s date as the page\'s other dates, with its year, and links where it comes from', await ev(`$('#wikiCopyDate').textContent === shortDate(localDay(WIKI_DATA.snapshot), true)
   && $('#wikiCopyDate').textContent.includes(WIKI_DATA.snapshot.slice(0, 4)) && $('#wikiCopy a').href === 'https://minecraft.wiki/w/Minecraft_Wiki:Offline_use'`), await ev("$('#wikiCopy').textContent"));
+check('the footer names its release and links its notes', await ev(`/^v\\d+\\.\\d+\\.\\d+$/.test($('#release').textContent)
+  && $('#release').href === 'https://github.com/P3NG00/mc-wiki-race/releases/tag/' + $('#release').textContent`), await ev("$('#release').outerHTML"));
 // The report link fills the mail in when clicked (the navigation is stopped, so no mail app opens).
-check('the footer\'s report link fills a mail in with the game on the cards and the offline copy\'s date', await ev(`(() => {
+check('the footer\'s report link fills a mail in with the game on the cards, the release and the offline copy\'s date', await ev(`(() => {
   const a = $('#feedbackMail');
   a.addEventListener('click', e => e.preventDefault(), { once: true });
   a.click();
   const body = decodeURIComponent(a.href.split('&body=')[1] ?? '');
   return a.href.startsWith('mailto:BryantF.xyz+mcwikirace@gmail.com?subject=MC%20Wiki%20Race%20feedback&body=') &&
-    body.includes('Game on the cards: ' + location.href.split('#')[0] + '#g=') && body.includes('Wiki copy: ' + WIKI_DATA.snapshot);
+    body.includes('Game on the cards: ' + location.href.split('#')[0] + '#g=') && body.includes('Version: ' + $('#release').textContent) && body.includes('Wiki copy: ' + WIKI_DATA.snapshot);
 })()`));
 // What the checks below take from the snapshot by name. A new one that changes any of these fails here, by name, rather
 // than leaving a check further down passing without testing anything (Crafting no longer a hub would leave "the target hub

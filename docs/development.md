@@ -119,7 +119,7 @@ Details: [internal/testing.md](internal/testing.md#before-a-release)
 
 Every release has the same three parts, so they read alike from one to the next.
 
-- **Version:** a release with a new wiki snapshot raises the minor number (1.1.0, 1.2.0…), since rolls, par and some dailies change with it; one on the same snapshot raises the patch number (1.1.1…).
+- **Version:** a release with a new wiki snapshot raises the minor number (1.1.0, 1.2.0…), since rolls, par and some dailies change with it; one on the same snapshot raises the patch number (1.1.1…). The release commit sets it in the footer of `index.html` (`#release`, its text and the link to its release notes), so the tag names the version the page shows.
 
 - **Tag:** an annotated tag `vX.Y.Z` on the release commit, with the message `MC Wiki Race X.Y.Z`. A plain `git push` doesn't send tags, so push it by name: `git push origin vX.Y.Z`.
 - **Title:** the tag's message, `MC Wiki Race X.Y.Z`.

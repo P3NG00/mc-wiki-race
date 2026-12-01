@@ -908,7 +908,7 @@ const THEMES = [...new Set(['auto', 'light', 'dark', ...Array.from(document.quer
   <footer class="site-foot">
     <p>Made and run by <a href="https://BryantF.xyz">BryantF.xyz</a> · Contact: <a href="mailto:BryantF.xyz+mcwikirace@gmail.com">BryantF.xyz+mcwikirace@gmail.com</a> · Discord: <a href="https://discord.com/users/784846796618727494">p3ng00</a></p>
     <p>Found a bug or have an idea? <a id="feedbackMail" href="mailto:BryantF.xyz+mcwikirace@gmail.com?subject=MC%20Wiki%20Race%20feedback">Email it</a> or <a href="https://github.com/P3NG00/mc-wiki-race/issues/new">open an issue on GitHub</a>.</p>
-    <p><a href="https://github.com/P3NG00/mc-wiki-race">Source on GitHub</a> · MIT License</p>
+    <p><a href="https://github.com/P3NG00/mc-wiki-race">Source on GitHub</a> · <a id="release" href="https://github.com/P3NG00/mc-wiki-race/releases/tag/v1.1.0">v1.1.0</a> · MIT License</p>
     <p>Articles and images are from <a href="https://minecraft.wiki">minecraft.wiki</a>. Article text is licensed under <a href="https://creativecommons.org/licenses/by-nc-sa/3.0/">CC BY-NC-SA 3.0</a> unless noted otherwise on the wiki.</p>
     <p id="wikiCopy">Rolls and par go by the wiki’s <a href="https://minecraft.wiki/w/Minecraft_Wiki:Offline_use">offline copy</a> from <span id="wikiCopyDate"></span>. The articles themselves are live.</p>
     <p>MC Wiki Race is not an official Minecraft product, and is not approved by or associated with Mojang, Microsoft or minecraft.wiki.</p>
@@ -6645,13 +6645,13 @@ $('#btnCopy').onclick = async () => {
   catch { setStatus(`Couldn’t copy, so copy the link from here: ${link}`); }
 };
 // The footer's email link opens a mail filled in with what a report needs: the game on the cards, the last game played
-// and its route, the offline copy's date and the browser. Copied or opened some other way, it has the subject only.
+// and its route, the release (#release, in the footer), the offline copy's date and the browser. Copied or opened some other way, it has the subject only.
 $('#feedbackMail').onclick = e => {
   const r = savedGames()[0];
   const details = [linkReady() && `Game on the cards: ${gameLink()}`,
     r && `Last game: ${routeText(r)} (${r.won ? clicksText(r.clicks) : lossOf(r) ? LOSSES[lossOf(r)] : 'gave up'}; rules: ${r.rules.join(', ') || 'none'})`,
     isTitles(r?.path) && `Its route: ${r.path.join(' → ')}`,
-    `Wiki copy: ${WIKI_DATA.snapshot}`, `Browser: ${navigator.userAgent}`].filter(Boolean);
+    `Version: ${$('#release').textContent}`, `Wiki copy: ${WIKI_DATA.snapshot}`, `Browser: ${navigator.userAgent}`].filter(Boolean);
   e.currentTarget.href = e.currentTarget.href.split('&')[0] + '&body=' +
     encodeURIComponent(`What happened, or your idea:\r\n\r\n\r\n--\r\n${details.join('\r\n')}\r\n`);
 };
